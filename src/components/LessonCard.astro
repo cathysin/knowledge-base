@@ -22,7 +22,7 @@ const { post, lesson, order } = Astro.props;
   <h3 class="lesson-title">{splitDigits(post.data.title).map((p) => p.isNum ? <span class="num">{p.text}</span> : p.text)}</h3>
   <span class="lesson-excerpt">{post.data.summary}</span>
   <span class="lesson-foot">
-    <span class="chip">{lesson.section}</span>
+    <span class="chip">{lesson.section || lesson.topic}</span>
     <span class="visually-hidden">第 {order} 课</span>
   </span>
 </a>

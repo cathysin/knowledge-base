@@ -29,6 +29,7 @@ const BOT_TO_SLUG = {
   '2835日报': 'etf-2835',
   '港股IPO': 'hk-ipo',
   '每日AI情报': 'ai-intel',
+  'ETF专题': 'etf-topics',
 };
 const KEY_MAP = {
   title: 'title', '标题': 'title',
@@ -356,7 +357,7 @@ function makeSummary(body) {
 }
 
 function detectSlot(title, given) {
-  if (given && SLOTS.includes(given)) return given;
+  if (given && (SLOTS.includes(given) || /^([01]\d|2[0-3])[0-5]\d$/.test(given))) return given;
   if (/盘前|開盤前|开盘前|pre-?market/i.test(title)) return 'pre';
   if (/盘后|盤後|收市后|post-?market/i.test(title)) return 'post';
   return 'daily';
@@ -600,12 +601,16 @@ function main() {
       const sourceRel = relative(INBOX, src).split(sep).join('/');
       const clock = fileClockOf(f);
       const slotTarget = join(CONTENT, category, date.slice(0, 4), `${date}-${detected}.md`);
-      const slot = chooseOutputSlot(detected, {
+      let slot = chooseOutputSlot(detected, {
         title,
         clock,
         existingSource: readTrackedSource(slotTarget),
         sourceRel,
       });
+      // ETF专题每周一次，文件名里的 HHMM（如 1500）就是这一课的时点。
+      // 没有 front matter slot、标题也不是盘前/盘后时，用这个钟点，不并进 daily。
+      // 其他 bot 的 HHMM 仍只在盘中、或避免盖掉另一份 daily 时才单独成页。
+      if (category === 'etf-topics' && clock && !data.slot && detected === 'daily') slot = clock;
       const summary = cleanedSummary(data.summary) || makeSummary(body);
       if (!summary) errs.push('提不出摘要');
       if (!body.trim()) errs.push('正文为空');

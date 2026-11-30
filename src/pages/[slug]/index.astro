@@ -3,19 +3,21 @@ import Base from '../../layouts/Base.astro';
 import Breadcrumb from '../../components/Breadcrumb.astro';
 import CategoryNavigation from '../../components/CategoryNavigation.astro';
 import ArchiveList from '../../components/ArchiveList.astro';
+import TypeCourseList from '../../components/TypeCourseList.astro';
 import { CATEGORIES } from '../../data/categories';
-import { postsInCategory } from '../../lib/posts';
+import { postsInCategory, typeLessonsInOrder } from '../../lib/posts';
 import { withBase } from '../../lib/base';
 export function getStaticPaths() {return CATEGORIES.map((cat) => ({ params: { slug: cat.slug }, props: { cat } }));}
 const { cat } = Astro.props;
 const posts = await postsInCategory(cat.slug);
+const typeCourse = typeLessonsInOrder(posts);
 ---
 <Base topic={cat.name} description={cat.desc}>
   <div class="page page-list" data-pagefind-ignore="all">
     <Breadcrumb items={[{label:'首页',href:withBase('/')},{label:cat.name,href:withBase(`/${cat.slug}/`),current:true}]} />
     <div class="category-layout"><CategoryNavigation current={cat.slug} /><div class="category-main">
-      <header class="category-heading"><div><h1 class="page-title">{cat.name}</h1><p class="category-description">{cat.desc}</p></div><p class="archive-total"><strong>{posts.length}</strong><span>篇归档</span></p></header>
-      <ArchiveList cat={cat} posts={posts} />
+      <header class="category-heading"><div><h1 class="page-title">{cat.name}</h1><p class="category-description">{cat.desc}</p></div><p class="archive-total"><strong>{posts.length}</strong><span>{typeCourse ? '课' : '篇归档'}</span></p></header>
+      {typeCourse ? <TypeCourseList posts={posts} /> : <ArchiveList cat={cat} posts={posts} />}
     </div></div>
   </div>
 </Base>

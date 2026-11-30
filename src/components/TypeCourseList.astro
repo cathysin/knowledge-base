@@ -1,0 +1,13 @@
+---
+// 类型课目录：只在一整类都能解析成「类型 x/n」时使用，按序号 1→n 排。
+import LessonCard from './LessonCard.astro';
+import { typeLessonsInOrder, type Post } from '../lib/posts';
+
+interface Props { posts: Post[] }
+const lessons = typeLessonsInOrder(Astro.props.posts);
+---
+{lessons && (
+  <div class="lesson-grid">
+    {lessons.map((item, index) => <LessonCard post={item.post} lesson={item.lesson} order={index + 1} />)}
+  </div>
+)}

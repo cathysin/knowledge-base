@@ -51,30 +51,74 @@ export function assertBody(post: Post): void {
   }
 }
 
-/** 课程位置：cm-knowledge 的正文首部有「主题 1/14 货币市场基金 · 利率与流动性基础 · 1.1.1」。 */
+/**
+ * 课程位置有两种写法，互不匹配：
+ * - cm-knowledge：「主题 1/14 货币市场基金 · 利率与流动性基础 · 1.1.1」
+ * - ETF专题：「类型 1/7 · 股票宽基」（没有小节和 1.1.1 编号，顺序就是类型序号）
+ */
 export interface Lesson {
-  /** 主题序号与总数，如 1 / 14 */
+  /** 主题或类型序号与总数，如 1 / 14、1 / 7 */
   topicIndex: number;
   topicTotal: number;
-  /** 主题名，如「货币市场基金」 */
+  /** 主题名或类型名，如「货币市场基金」「股票宽基」 */
   topic: string;
-  /** 小节名，如「利率与流动性基础」 */
+  /** 小节名。类型课没有小节，为空字符串。 */
   section: string;
-  /** 课程编号，如 1.1.1 */
+  /** 排序号。主题课是 1.1.1 这类编号；类型课是类型序号「1」。 */
   serial: string;
+  /** 页头用语。cm-knowledge 用「主题」，ETF专题用「类型」。 */
+  kind: '主题' | '类型';
 }
+
+const TOPIC_LESSON = /课程位置[:：]\s*主题\s*(\d+)\s*\/\s*(\d+)\s*([^·\n]+?)\s*·\s*([^·\n]+?)\s*·\s*(\d+(?:\.\d+)+)/;
+const TYPE_LESSON = /课程位置[:：]\s*类型\s*(\d+)\s*\/\s*(\d+)\s*·\s*([^\n]+)/;
 
 export function parseLesson(body?: string): Lesson | null {
   if (!body) return null;
-  const m = body.match(/课程位置[:：]\s*主题\s*(\d+)\s*\/\s*(\d+)\s*([^·\n]+?)\s*·\s*([^·\n]+?)\s*·\s*(\d+(?:\.\d+)+)/);
-  if (!m) return null;
+  const topic = body.match(TOPIC_LESSON);
+  if (topic) {
+    return {
+      topicIndex: Number(topic[1]),
+      topicTotal: Number(topic[2]),
+      topic: topic[3].trim(),
+      section: topic[4].trim(),
+      serial: topic[5],
+      kind: '主题',
+    };
+  }
+  const type = body.match(TYPE_LESSON);
+  if (!type) return null;
+  const topicIndex = Number(type[1]);
+  const topicTotal = Number(type[2]);
+  const name = type[3].trim().replace(/[。.\s]+$/g, '');
+  if (!name || !Number.isInteger(topicIndex) || !Number.isInteger(topicTotal) || topicIndex < 1 || topicTotal < 1) return null;
   return {
-    topicIndex: Number(m[1]),
-    topicTotal: Number(m[2]),
-    topic: m[3].trim(),
-    section: m[4].trim(),
-    serial: m[5],
+    topicIndex,
+    topicTotal,
+    topic: name,
+    section: '',
+    serial: String(topicIndex),
+    kind: '类型',
   };
+}
+
+/** 页头课程位置。主题课保留「主题 1/14 · 名称 · 小节」；类型课是「类型 1/7 · 类型名」。 */
+export function lessonPosition(lesson: Lesson): string {
+  const head = `${lesson.kind} ${lesson.topicIndex}/${lesson.topicTotal} · ${lesson.topic}`;
+  return lesson.section ? `${head} · ${lesson.section}` : head;
+}
+
+/**
+ * 一整类文章都是「类型 x/n」课时才返回按序号排好的目录。
+ * 混有主题课、或有的文章没有课程位置时返回 null，分类页继续用日期归档。
+ * 这样 cm-knowledge 的列表不变。
+ */
+export function typeLessonsInOrder(posts: Post[]): { post: Post; lesson: Lesson }[] | null {
+  if (!posts.length) return null;
+  const parsed = posts.map((post) => ({ post, lesson: parseLesson(post.body) }));
+  if (parsed.some((item) => item.lesson?.kind !== '类型')) return null;
+  return (parsed as { post: Post; lesson: Lesson }[])
+    .sort((a, b) => compareSerial(a.lesson.serial, b.lesson.serial));
 }
 
 /** 课程编号比较：1.1.2 排在 1.1.10 前面。 */

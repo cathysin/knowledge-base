@@ -1,10 +1,12 @@
-// 6 个分类，顺序、名称、slug、来源 bot 按 T005-design.md 第 4.1 节；用途说明按 C-007（Cathy 20:44 定可用）。
+// 分类顺序就是首页、侧栏、搜索和 404 的展示顺序。前六个仍按 T005-design.md 第 4.1 节；
+// ETF专题加在末尾，两列主题列表里前六个的位置不变，第七个另起一行。
+// wide 只留给旧的 CategoryCard（1 + 2 + 2 + 1）；当前首页两列列表不读它。
 export interface Category {
-  slug: 'cm-knowledge' | 'market-brief' | 'news-impact' | 'etf-2835' | 'hk-ipo' | 'ai-intel';
+  slug: 'cm-knowledge' | 'market-brief' | 'news-impact' | 'etf-2835' | 'hk-ipo' | 'ai-intel' | 'etf-topics';
   name: string;
   desc: string;
   sourceBot: string;
-  /** 1280 下占满整行（1 + 2 + 2 + 1 版式里的第 1、6 块） */
+  /** 旧版 1280 卡片里占满整行（1 + 2 + 2 + 1 的第 1、6 块）。当前首页不用。 */
   wide: boolean;
 }
 
@@ -15,6 +17,7 @@ export const CATEGORIES: Category[] = [
   { slug: 'etf-2835', name: '2835 成分股', desc: '2835 成分股总表、涨跌榜与相关新闻', sourceBot: '2835日报', wide: false },
   { slug: 'hk-ipo', name: '港股新股', desc: '未来 7 天将上市和过去 7 天已上市的港股新股', sourceBot: '港股IPO', wide: false },
   { slug: 'ai-intel', name: 'AI 情报', desc: '每日 AI 情报归档', sourceBot: '每日AI情报', wide: true },
+  { slug: 'etf-topics', name: 'ETF专题', desc: '每周一类，系统过一遍香港上市 ETF', sourceBot: 'ETF专题', wide: false },
 ];
 
 export const SLUG_ENUM = CATEGORIES.map((c) => c.slug) as [Category['slug'], ...Category['slug'][]];
