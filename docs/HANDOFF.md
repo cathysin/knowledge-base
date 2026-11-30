@@ -1,3 +1,12 @@
+## 2026-11-30：新增 ETF专题（第七个分类）
+
+- 新分类 `etf-topics`，显示名「ETF专题」，来源 bot「ETF专题」。说明是「每周一类，系统过一遍香港上市 ETF」。加在分类列表末尾，首页两列主题、侧栏、搜索和 404 都跟着这份列表走，前六个的位置不变。当前首页已经不是 1+2+2+1 卡片，`wide` 只留给旧的 CategoryCard，本分类不占通栏。
+- `scripts/import-inbox.mjs` 增加 `ETF专题→etf-topics`。这类每周一次、文件名带 HHMM（如 `2026-11-23-1500.md`）且没有 front matter slot 时，slot 用文件名钟点，不并进 `daily`。其他 bot 的 HHMM 规则不变。
+- 已导入两课：`content/etf-topics/2026/2026-11-23-1500.md`（类型 1/7 · 股票宽基）、`content/etf-topics/2026/2026-11-30-1500.md`（类型 2/7 · 债券和固定收益）。正文和「不构成投资建议」保持原文，不写 `compliance_checked`。
+- `parseLesson()` 在原有「主题 x/y · 小节 · 编号」之外，认出「类型 x/n · 类型名」。整类文章都能这样解析时，分类页和年份页用课程卡片按 1→n 排，文章页上一课／下一课也按这个序号。cm-knowledge 仍是主题课，而且并非每篇都有课程位置，列表继续走日期归档。
+
+---
+
 ## 2026-11-18：2835 成分股简报排版修复
 
 - 改动前同步 main 至 d3da9b2。用户指出 14:00 成分股简报混乱：两张 Top10 原文缺 Markdown 分隔行，被浏览器显示成大量竖线与数据，而非表格。
@@ -106,18 +115,18 @@ Astro 7 纯静态 + Pagefind 1.6。部署到 GitHub Pages 项目站 `https://cat
 
 正式文章在 `content/<slug>/<YYYY>/`。页面在 `src/pages/`（首页、分类、文章/年份、搜索、404 → `dist/404.html`）。站内链接一律走 `src/lib/base.ts` 的 `withBase()`。18 篇示例已移到 `_drafts-examples/content/`，已 gitignore，不上线。
 
-front matter 必填：`title`、`date`、`category`（六个 slug 之一）、`source_bot`、`slot`、`summary`（1–120 字）。`compliance_checked` 已于 T012-B 改为可选（导入的推送没过合规审查，不写）。正文不能空。文件名：`content/<slug>/<YYYY>/<YYYY-MM-DD>-<slot>.md`。
+front matter 必填：`title`、`date`、`category`（七个 slug 之一）、`source_bot`、`slot`、`summary`（1–120 字）。`compliance_checked` 已于 T012-B 改为可选（导入的推送没过合规审查，不写）。正文不能空。文件名：`content/<slug>/<YYYY>/<YYYY-MM-DD>-<slot>.md`。
 
 ## 内容入库（T012-B）
 
 `scripts/import-inbox.mjs` 把 `../knowledge-inbox/<bot 名>/<YYYY-MM-DD>.md` 导入 `content/`。
 
-- bot → 分类：`每日推送→cm-knowledge`、`行情分析→market-brief`、`新闻影响→news-impact`、`2835日报→etf-2835`、`港股IPO→hk-ipo`、`每日AI情报→ai-intel`
+- bot → 分类：`每日推送→cm-knowledge`、`行情分析→market-brief`、`新闻影响→news-impact`、`2835日报→etf-2835`、`港股IPO→hk-ipo`、`每日AI情报→ai-intel`、`ETF专题→etf-topics`
 - 日期取自**文件名**；`slot` 取 front matter，否则按标题判断（盘前→`pre`、盘后→`post`、其余→`daily`）
 - 摘要取 front matter `summary`，超过 120 字或缺失则从正文首段自动提取
 - 命中敏感信息（邮箱／密钥／账户号／客户字段／内网网址）的文件不导入，脚本以非 0 退出
 - 幂等：同名覆盖；只写 `content/`，不删文件
-- 收件箱默认读仓库同级的 `../knowledge-inbox/`（本机已建好 6 个 bot 子目录）
+- 收件箱默认读仓库同级的 `../knowledge-inbox/`（本机 bot 子目录；ETF专题对应 `ETF专题/`）
 - 正文里含本机路径（`/workspace/`、`/Users/` 等）的句子会在导入时整句删掉；删完仍残留路径的文件不导入（T011-r1）
 - 文件名认 `YYYY-MM-DD.md` 和 `YYYY-MM-DD-HHMM.md`（日期取前 10 位）
 - 写入 `content/` 之前清洗正文（T035）：去掉内部流程句和「仅供内部参考」「待 Cathy 确认」等，不改收件箱；「不构成投资建议」「内部调查」「数字未确认」保留。试跑和推送规则见 `docs/T035-autosync.md`

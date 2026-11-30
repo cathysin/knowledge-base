@@ -252,13 +252,13 @@ export function mountFlowField(root: HTMLElement): FlowFieldController {
     }, { signal });
     const experience = root.closest<HTMLElement>('[data-home-experience]') || root;
     const initialTopic = Number(experience.querySelector('[data-flow-topic][aria-pressed="true"]')?.getAttribute('data-flow-topic'));
-    if (Number.isInteger(initialTopic) && initialTopic >= 0 && initialTopic <= 5) {
+    if (Number.isInteger(initialTopic) && initialTopic >= 0) {
       targetShape = initialTopic;
       uniforms.uShape.value = initialTopic;
     }
     experience.addEventListener('flow-topic', (event: Event) => {
       const index = (event as CustomEvent<{ index: number }>).detail?.index;
-      if (!Number.isInteger(index) || index < 0 || index > 5) return;
+      if (!Number.isInteger(index) || index < 0) return;
       targetShape = index;
       requestFrame();
     }, { signal });

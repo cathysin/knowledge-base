@@ -519,6 +519,45 @@ check('different-source HHMM does not overwrite daily; same source updates in pl
   }
 });
 
+check('ETF专题 HHMM imports as its own slot and keeps the disclaimer', () => {
+  const inbox = mkdtempSync(join(tmpdir(), 'kb-etf-topic-'));
+  const bot = join(inbox, 'ETF专题');
+  mkdirSync(bot);
+  writeFileSync(join(bot, '2099-11-23-1500.md'), [
+    '# 类型 1/7 · 股票宽基',
+    '',
+    '- 来源 bot：ETF专题',
+    '- 课程位置：类型 1/7 · 股票宽基',
+    '',
+    '本文只作产品类型说明，不构成投资建议、买卖要约或对任何产品的推荐。',
+    '',
+    '股票宽基 ETF，就是把一个市场的一篮子股票装进基金。',
+    '',
+  ].join('\n'));
+  const year = join(repo, 'content/etf-topics/2099');
+  const yearExisted = existsSync(year);
+  const page = join(year, '2099-11-23-1500.md');
+  const daily = join(year, '2099-11-23-daily.md');
+  try {
+    const result = spawnSync(process.execPath, ['scripts/import-inbox.mjs', inbox], { cwd: repo, encoding: 'utf8' });
+    assert.equal(result.status, 0, result.stdout + result.stderr);
+    assert.equal(existsSync(daily), false);
+    const written = readFileSync(page, 'utf8');
+    assert.match(written, /category: etf-topics/);
+    assert.match(written, /source_bot: "ETF专题"/);
+    assert.match(written, /slot: "1500"/);
+    assert.match(written, /课程位置：类型 1\/7 · 股票宽基/);
+    assert.match(written, /不构成投资建议/);
+    assert.doesNotMatch(written, /compliance_checked/);
+    assert.equal(existsSync(join(year, '2099-11-23-daily.md')), false);
+  } finally {
+    rmSync(page, { force: true });
+    rmSync(daily, { force: true });
+    if (!yearExisted) rmSync(year, { recursive: true, force: true });
+    rmSync(inbox, { recursive: true, force: true });
+  }
+});
+
 check('parses real git status -z', () => {
   const result = spawnSync('git', ['status', '--porcelain=v1', '-uall', '-z'], { cwd: repo, encoding: 'utf8' });
   assert.equal(result.status, 0, result.stderr);

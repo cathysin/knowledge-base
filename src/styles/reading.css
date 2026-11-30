@@ -54,6 +54,7 @@
 .lesson-topic-title{font-size:1.75rem;line-height:1.4;letter-spacing:-.025em;margin:0;font-weight:500}
 .lesson-topic-meta{font-size:.75rem;line-height:1.8;color:var(--c-muted);margin:12px 0 0}
 .lesson-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+@media(max-width:48em){.lesson-grid{grid-template-columns:minmax(0,1fr)}}
 .lesson-card{display:flex;flex-direction:column;gap:16px;min-width:0;padding:26px;border:1px solid var(--c-line);border-radius:10px;text-decoration:none;background:var(--c-bg)}
 .lesson-card:hover{border-color:#9fb9db}
 .lesson-top{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:10px}
